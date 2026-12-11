@@ -14,7 +14,7 @@
 
 .menu-toggle { display: none; background: none; border: 1px solid var(--line-dark-2); color: #fff; border-radius: 6px; width: 44px; height: 44px; cursor: pointer; place-items: center; }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .menu-toggle { display: grid; }
   .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--ink); border-bottom: 1px solid var(--line-dark); flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; }
   .nav.open { display: flex; }

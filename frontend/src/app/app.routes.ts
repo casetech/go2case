@@ -25,6 +25,17 @@ export const routes: Routes = [
           import('./pages/job-detail/job-detail.component').then((m) => m.JobDetailComponent),
       },
       {
+        path: 'courses',
+        title: 'Courses | Case Technologies',
+        loadComponent: () => import('./pages/courses/courses.component').then((m) => m.CoursesComponent),
+      },
+      {
+        path: 'courses/:id',
+        title: 'Course | Case Technologies',
+        loadComponent: () =>
+          import('./pages/course-detail/course-detail.component').then((m) => m.CourseDetailComponent),
+      },
+      {
         path: 'videos',
         title: 'Videos | Case Technologies',
         loadComponent: () => import('./pages/videos/videos.component').then((m) => m.VideosComponent),
@@ -57,6 +68,24 @@ export const routes: Routes = [
         path: 'jobs/:id',
         title: 'Edit job | Admin',
         loadComponent: () => import('./admin/job-form/job-form.component').then((m) => m.JobFormComponent),
+      },
+      {
+        path: 'courses',
+        title: 'Courses | Admin',
+        loadComponent: () =>
+          import('./admin/courses/admin-courses.component').then((m) => m.AdminCoursesComponent),
+      },
+      {
+        path: 'courses/new',
+        title: 'New course | Admin',
+        loadComponent: () =>
+          import('./admin/course-form/course-form.component').then((m) => m.CourseFormComponent),
+      },
+      {
+        path: 'courses/:id',
+        title: 'Edit course | Admin',
+        loadComponent: () =>
+          import('./admin/course-form/course-form.component').then((m) => m.CourseFormComponent),
       },
       {
         path: 'videos',

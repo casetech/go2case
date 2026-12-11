@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .database import Base, engine
-from .routers import admin_jobs, admin_videos, auth, public
+from .routers import admin_jobs, admin_videos, auth, courses, public
 
 log = logging.getLogger("go2case")
 
@@ -34,6 +34,8 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(admin_jobs.router)
     app.include_router(admin_videos.router)
+    app.include_router(courses.public_router)
+    app.include_router(courses.admin_router)
 
     @app.get("/api/health", tags=["health"])
     def health():

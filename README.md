@@ -14,11 +14,13 @@ CAGE 8UCW9 · UEI F4C6EMMGLZG4
 **Public site**
 - `/`: home page (black and red design): capabilities, delivery approach, past performance, latest videos, contract vehicles, about, contact
 - `/careers`: job board with search and a department filter; `/careers/:id` is the full posting with an apply button
+- `/courses`: training catalog with category filter, next date and price; `/courses/:id` lists every upcoming class with its dates, format, price and a Register button
 - `/videos`: videos from the company YouTube channel. Each loads YouTube's player only when clicked, via youtube-nocookie.com.
 
 **Admin panel** (`/admin`)
 - Sign in with email and password. The session lasts 8 hours and ends when the browser closes.
 - **Job board**: create, edit, publish or unpublish, and delete openings. Drafts never appear on the public site.
+- **Courses**: create courses with a category, length, description, price (or “Contact us”) and a registration link or email. Add as many dates as you like, each with its own time, format (virtual, in person or hybrid), location, optional price override, seats left and a “full” switch. Past dates disappear from the public site automatically.
 - **Videos**: paste any YouTube link (watch, youtu.be, shorts, embed or live). The title and thumbnail are filled in automatically from YouTube; no API key is needed. You can rename, hide or show, reorder and remove videos.
 
 ## Run everything with Docker
@@ -60,12 +62,15 @@ npm start                              # http://localhost:4200, proxies /api to 
 |---|---|---|
 | GET | `/api/jobs`, `/api/jobs/{id}` | public (published only) |
 | GET | `/api/videos` | public (published only) |
+| GET | `/api/courses`, `/api/courses/{id}` | public (published, upcoming dates only) |
 | POST | `/api/auth/login` | — |
 | GET | `/api/auth/me` | admin |
 | GET, POST | `/api/admin/jobs` | admin |
 | GET, PATCH, DELETE | `/api/admin/jobs/{id}` | admin |
 | GET, POST | `/api/admin/videos` | admin (POST takes `{ "url": "<YouTube link>" }`) |
 | PATCH, DELETE | `/api/admin/videos/{id}` | admin |
+| GET, POST | `/api/admin/courses` | admin |
+| GET, PATCH, DELETE | `/api/admin/courses/{id}` | admin (sending `sessions` replaces the schedule) |
 
 Interactive docs are at `/docs` when the backend is running.
 

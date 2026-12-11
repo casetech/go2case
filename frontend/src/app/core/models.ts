@@ -36,6 +36,38 @@ export interface VideoCreate {
 
 export type VideoUpdate = Partial<Pick<Video, 'title' | 'description' | 'is_published' | 'sort_order'>>;
 
+export interface CourseSession {
+  id?: number;
+  start_date: string; // YYYY-MM-DD
+  end_date: string | null;
+  schedule: string;
+  delivery: string;
+  location: string;
+  price_cents: number | null;
+  seats: number | null;
+  is_full: boolean;
+}
+
+export interface Course {
+  id: number;
+  title: string;
+  category: string;
+  summary: string;
+  description: string;
+  duration: string;
+  price_cents: number | null;
+  price_note: string;
+  register_url: string | null;
+  register_email: string | null;
+  is_published: boolean;
+  sort_order: number;
+  sessions: CourseSession[];
+  created_at: string;
+  updated_at: string;
+}
+
+export type CourseInput = Omit<Course, 'id' | 'created_at' | 'updated_at'>;
+
 export interface TokenResponse {
   access_token: string;
   token_type: string;

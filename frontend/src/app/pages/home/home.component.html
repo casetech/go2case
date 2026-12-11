@@ -1,0 +1,167 @@
+<section class="hero" id="top">
+  <div class="wrap split hero-inner">
+    <div class="main">
+      <p class="eyebrow">Government IT · Cloud · Software</p>
+      <h1>Mission software and secure cloud for the public sector.</h1>
+      <p class="hero-lead">
+        Case Technologies helps federal, state and local agencies modernize legacy systems, move to the cloud
+        securely, and ship software that keeps pace with the mission.
+      </p>
+      <div class="actions">
+        <a routerLink="/" fragment="contact" class="btn btn-primary">Talk to our team</a>
+        <a routerLink="/" fragment="vehicles" class="btn btn-outline-light">Capability statement</a>
+      </div>
+    </div>
+    <div class="side glance" aria-label="Company identifiers">
+      <div class="glance-title">// at a glance</div>
+      <dl>
+        <div><dt>UEI</dt><dd>F4C6EMMGLZG4</dd></div>
+        <div><dt>CAGE</dt><dd>8UCW9</dd></div>
+        <div><dt>Primary NAICS</dt><dd><span class="ph">[541511]</span></dd></div>
+        <div><dt>Socioeconomic</dt><dd><span class="ph">[SB / 8(a) / SDVOSB]</span></dd></div>
+        <div><dt>Clearance</dt><dd><span class="ph">[FACILITY CLEARANCE]</span></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="capabilities">
+  <div class="wrap">
+    <p class="eyebrow">Core capabilities</p>
+    <h2 class="h2 narrow">Engineering that holds up to federal standards.</h2>
+    <div class="cap-grid">
+      @for (cap of capabilities; track cap.title; let i = $index) {
+        <div class="cap">
+          <div class="cap-num">{{ pad(i) }}</div>
+          <h3>{{ cap.title }}</h3>
+          <p>{{ cap.text }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section-soft">
+  <div class="wrap split">
+    <div class="side">
+      <p class="eyebrow">How we deliver</p>
+      <h2 class="h2">Built for compliance. Measured by outcomes.</h2>
+      <p class="lead">Security and accountability are part of how we build, not an afterthought at the end of a contract.</p>
+    </div>
+    <div class="main practice-grid">
+      @for (p of practices; track p.title) {
+        <div class="practice">
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.text }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Past performance</p>
+    <h2 class="h2">Selected engagements</h2>
+    <div class="grid-auto mt-48">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="card">
+          <div class="meta">[AGENCY] · [CONTRACT TYPE]</div>
+          <h3>[Project name]</h3>
+          <p>[One or two sentences on the problem, what Case delivered, and the result.]</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+@if (latestVideos().length) {
+  <section class="section-soft">
+    <div class="wrap">
+      <div class="row-head">
+        <div>
+          <p class="eyebrow">Watch</p>
+          <h2 class="h2">From our YouTube channel</h2>
+        </div>
+        <a routerLink="/videos" class="btn btn-outline">All videos</a>
+      </div>
+      <div class="grid-auto mt-48">
+        @for (v of latestVideos(); track v.id) {
+          <div>
+            <app-youtube-player [youtubeId]="v.youtube_id" [title]="v.title" [thumbnailUrl]="v.thumbnail_url" />
+            <h3 class="video-title">{{ v.title }}</h3>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<section class="section-dark" id="vehicles">
+  <div class="wrap split">
+    <div class="side">
+      <p class="eyebrow">Doing business with us</p>
+      <h2 class="h2">Easy to buy. Ready to team.</h2>
+      <p class="lead">Contracting officers and prime partners can reach us through the vehicles and codes below.</p>
+    </div>
+    <div class="main vehicle-grid">
+      <div>
+        <h3 class="vh">Contract vehicles</h3>
+        <ul class="plain">
+          <li><span class="ph">[GSA MAS / SIN]</span></li>
+          <li><span class="ph">[GWAC or BPA]</span></li>
+          <li><span class="ph">[Agency IDIQ]</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="vh">NAICS codes</h3>
+        <ul class="plain mono">
+          <li><span class="ph">[541511]</span></li>
+          <li><span class="ph">[541512]</span></li>
+          <li><span class="ph">[541519]</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="vh">Certifications</h3>
+        <ul class="plain">
+          <li><span class="ph">[Small business status]</span></li>
+          <li><span class="ph">[ISO / CMMI]</span></li>
+          <li><span class="ph">[CMMC level]</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap split">
+    <div class="side">
+      <p class="eyebrow">About Case</p>
+      <h2 class="h2">Reliable performance starts here.</h2>
+    </div>
+    <div class="main">
+      <p class="lead about-text">
+        Case Technologies is a software and cloud development company committed to innovation and
+        sustainability. We pair commercial-grade engineering with the discipline public-sector programs demand,
+        so agencies get modern technology without added risk.
+        <span class="ph">[Founded year, headquarters, team size, leadership.]</span>
+      </p>
+      <p class="careers-line">
+        Want to build with us? <a routerLink="/careers">See open positions</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section-soft contact" id="contact">
+  <div class="wrap contact-inner">
+    <div class="contact-text">
+      <h2 class="h2">Let's talk about your mission.</h2>
+      <p class="lead">Requirements, RFIs, teaming or a capability briefing: we respond within one business day.</p>
+    </div>
+    <div class="contact-actions">
+      <a href="mailto:contact&#64;go2case.com" class="btn btn-dark">Email our team</a>
+      <p><span class="ph">[contact&#64;go2case.com]</span> · <span class="ph">[PHONE]</span></p>
+    </div>
+  </div>
+</section>

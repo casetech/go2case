@@ -1,0 +1,53 @@
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a routerLink="/" class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="#FF4D4D" stroke-width="2"></rect>
+        <path d="M21 11.5a7 7 0 1 0 0 9" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+      </svg>
+      <span>Case Technologies</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="main-nav"
+      aria-label="Menu"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </button>
+
+    <nav id="main-nav" aria-label="Main" class="nav" [class.open]="menuOpen()">
+      <a routerLink="/" fragment="capabilities">Capabilities</a>
+      <a routerLink="/" fragment="vehicles">Contract vehicles</a>
+      <a routerLink="/careers" routerLinkActive="active">Careers</a>
+      <a routerLink="/videos" routerLinkActive="active">Videos</a>
+      <a routerLink="/" fragment="about">About</a>
+      <a routerLink="/" fragment="contact" class="nav-cta">Contact us</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <span class="foot-brand">Case Technologies</span>
+    <span>CAGE 8UCW9 · UEI F4C6EMMGLZG4</span>
+    <nav aria-label="Footer" class="foot-nav">
+      <a routerLink="/" fragment="about">About</a>
+      <a routerLink="/careers">Careers</a>
+      <a routerLink="/videos">Videos</a>
+      <a routerLink="/" fragment="contact">Contact</a>
+    </nav>
+    <span>© {{ year }} Case Technologies</span>
+  </div>
+</footer>

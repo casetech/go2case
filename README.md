@@ -1,25 +1,79 @@
 # go2case.com
 
 Website for **Case Technologies**, a software and cloud development company serving the public sector.
+CAGE 8UCW9 · UEI F4C6EMMGLZG4
 
-- CAGE: 8UCW9
-- UEI: F4C6EMMGLZG4
+| Part | Stack | Folder |
+|---|---|---|
+| Public site + admin panel | Angular 19 (standalone components, signals) | `frontend/` |
+| API | Python 3.12, FastAPI, SQLAlchemy 2 | `backend/` |
+| Database | PostgreSQL 16 | Docker volume |
 
-## Structure
+## What's in it
 
-`index.html` is a single, self-contained static page. It has no build step and no dependencies apart from IBM Plex fonts loaded from Google Fonts.
+**Public site**
+- `/`: home page (black and red design): capabilities, delivery approach, past performance, latest videos, contract vehicles, about, contact
+- `/careers`: job board with search and a department filter; `/careers/:id` is the full posting with an apply button
+- `/videos`: videos from the company YouTube channel. Each loads YouTube's player only when clicked, via youtube-nocookie.com.
 
-## Preview locally
+**Admin panel** (`/admin`)
+- Sign in with email and password. The session lasts 8 hours and ends when the browser closes.
+- **Job board**: create, edit, publish or unpublish, and delete openings. Drafts never appear on the public site.
+- **Videos**: paste any YouTube link (watch, youtu.be, shorts, embed or live). The title and thumbnail are filled in automatically from YouTube; no API key is needed. You can rename, hide or show, reorder and remove videos.
+
+## Run everything with Docker
 
 ```sh
-python3 -m http.server 8000
-# open http://localhost:8000
+cp .env.example .env          # then set POSTGRES_PASSWORD and JWT_SECRET
+docker compose up --build -d
+docker compose exec backend python -m app.create_admin you@go2case.com
 ```
 
-## Deploy
+Open http://localhost:8080 for the site and http://localhost:8080/admin for the admin panel.
+Run `create_admin` again with the same email to reset that admin's password.
 
-Any static host works (GitHub Pages, Netlify, S3/CloudFront, or the existing web server). For GitHub Pages: open **Settings → Pages**, choose the `main` branch, root folder.
+## Local development
 
-## Still to fill in
+**Backend** (needs a running Postgres, e.g. `docker compose up -d db`, then set the same password in `backend/.env`):
 
-Text in yellow `[BRACKETS]` is a placeholder: NAICS codes, socioeconomic status, clearance, contract vehicles, certifications, past performance, address, phone and contact email.
+```sh
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+python -m app.create_admin you@go2case.com
+uvicorn app.main:app --reload          # API docs: http://localhost:8000/docs
+pytest                                 # tests run on SQLite and need no database
+```
+
+**Frontend:**
+
+```sh
+cd frontend
+npm install
+npm start                              # http://localhost:4200, proxies /api to :8000
+```
+
+## API
+
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/jobs`, `/api/jobs/{id}` | public (published only) |
+| GET | `/api/videos` | public (published only) |
+| POST | `/api/auth/login` | — |
+| GET | `/api/auth/me` | admin |
+| GET, POST | `/api/admin/jobs` | admin |
+| GET, PATCH, DELETE | `/api/admin/jobs/{id}` | admin |
+| GET, POST | `/api/admin/videos` | admin (POST takes `{ "url": "<YouTube link>" }`) |
+| PATCH, DELETE | `/api/admin/videos/{id}` | admin |
+
+Interactive docs are at `/docs` when the backend is running.
+
+## Before going live
+
+- Set a long random `JWT_SECRET` and a strong `POSTGRES_PASSWORD`.
+- Put the site behind HTTPS (a load balancer, Caddy, or Cloudflare in front of the `frontend` container).
+- Set `CORS_ORIGINS` to `https://go2case.com`.
+- Tables are created automatically on first start. Add Alembic migrations before you change the models.
+- Consider rate-limiting `/api/auth/login` at the proxy.
+- Fill in the yellow `[PLACEHOLDERS]` on the home page (`frontend/src/app/pages/home/home.component.html`): NAICS codes, socioeconomic status, clearance, contract vehicles, certifications, past performance, phone and contact email.

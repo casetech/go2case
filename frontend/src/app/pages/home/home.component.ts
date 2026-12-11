@@ -1,10 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
-
-import { ApiService } from '../../core/api.service';
-import { YoutubePlayerComponent } from '../../core/youtube-player.component';
 
 interface Capability {
   title: string;
@@ -13,22 +8,11 @@ interface Capability {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, YoutubePlayerComponent],
+  imports: [RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })
 export class HomeComponent {
-  private api = inject(ApiService);
-
-  /** The three newest published videos, or an empty list if the API is down. */
-  latestVideos = toSignal(
-    this.api.publicVideos().pipe(
-      map((v) => v.slice(0, 3)),
-      catchError(() => of([])),
-    ),
-    { initialValue: [] },
-  );
-
   capabilities: Capability[] = [
     {
       title: 'Cloud architecture & migration',

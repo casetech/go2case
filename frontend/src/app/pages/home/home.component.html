@@ -75,28 +75,6 @@
   </div>
 </section>
 
-@if (latestVideos().length) {
-  <section class="section-soft">
-    <div class="wrap">
-      <div class="row-head">
-        <div>
-          <p class="eyebrow">Watch</p>
-          <h2 class="h2">From our YouTube channel</h2>
-        </div>
-        <a routerLink="/videos" class="btn btn-outline">All videos</a>
-      </div>
-      <div class="grid-auto mt-48">
-        @for (v of latestVideos(); track v.id) {
-          <div>
-            <app-youtube-player [youtubeId]="v.youtube_id" [title]="v.title" [thumbnailUrl]="v.thumbnail_url" />
-            <h3 class="video-title">{{ v.title }}</h3>
-          </div>
-        }
-      </div>
-    </div>
-  </section>
-}
-
 <section class="section-dark" id="vehicles">
   <div class="wrap split">
     <div class="side">

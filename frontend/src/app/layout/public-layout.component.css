@@ -28,3 +28,5 @@
 .foot-nav { display: flex; flex-wrap: wrap; gap: 20px; }
 .foot-nav a { color: var(--soft-on-dark); text-decoration: none; }
 .foot-nav a:hover { color: #fff; }
+.foot-link { color: var(--soft-on-dark); text-decoration: none; }
+.foot-link:hover { color: #fff; }

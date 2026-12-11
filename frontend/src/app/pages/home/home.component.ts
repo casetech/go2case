@@ -13,38 +13,48 @@ interface Capability {
   styleUrl: './home.component.css',
 })
 export class HomeComponent {
+  // Content from the Case Technologies capability statement.
   capabilities: Capability[] = [
+    { title: 'Software Engineering', text: 'Custom software development, application modernization and DevSecOps.' },
+    { title: 'Systems Engineering', text: 'System architecture, integration and optimization.' },
+    { title: 'Network Engineering', text: 'Design, deployment and management of secure networks.' },
+    { title: 'Cloud Engineering', text: 'AWS, Azure and hybrid cloud solutions.' },
+    { title: 'AI & Machine Learning', text: 'Data-driven automation and predictive analytics.' },
+    { title: 'Cyber Security', text: 'Threat intelligence, risk management and compliance solutions.' },
+    { title: 'Project Management', text: 'Agile and PMP-certified leadership for complex projects.' },
+  ];
+
+  practices: Capability[] = [
+    { title: 'Proven in government', text: 'An experienced team with a track record in government contracting.' },
+    { title: 'Certified professionals', text: 'Certified experts who keep every project aligned with industry best practices and compliance.' },
+    { title: 'Secure and scalable', text: 'Expertise in secure, scalable and innovative technology solutions.' },
+    { title: 'Agile delivery', text: 'An agile, adaptive project management approach.' },
+  ];
+
+  pastPerformance = [
     {
-      title: 'Cloud architecture & migration',
-      text: 'On-premise, hybrid and cloud-native architectures, planned for FedRAMP and agency ATO requirements from day one.',
+      meta: 'Federal agency · Cloud engineering',
+      title: 'Secure cloud solution',
+      text: 'Designed and implemented a secure cloud solution for a federal agency.',
     },
     {
-      title: 'Custom software engineering',
-      text: 'Agile, DevSecOps-driven delivery of mission applications that adapt as program needs change.',
-    },
-    {
-      title: 'ERP modernization',
-      text: 'Integrating and modernizing the enterprise systems that run finance, HR, logistics and acquisition.',
-    },
-    {
-      title: 'Digital transformation consulting',
-      text: 'Assessments, roadmaps and acquisition-ready strategies for modernizing how agencies work.',
-    },
-    {
-      title: 'Program & project management',
-      text: 'Disciplined PMO support that keeps initiatives on schedule, on budget and audit-ready.',
-    },
-    {
-      title: 'Operations & sustainment',
-      text: 'Continuous support, monitoring and O&M that keep critical systems secure and available.',
+      meta: 'Network engineering · Cyber security',
+      title: 'Automated network platform',
+      text: 'Developed an automated network platform to enhance data security and compliance.',
     },
   ];
 
-  practices = [
-    { title: 'Security by design', text: 'Aligned to NIST 800-53 and Zero Trust principles across every layer.' },
-    { title: 'DevSecOps pipelines', text: 'Automated testing, scanning and deployment for faster, safer releases.' },
-    { title: 'Accessible by default', text: 'Section 508 and WCAG-conformant interfaces for every user.' },
-    { title: 'Transparent reporting', text: 'Clear metrics and status reporting your COR and program office can rely on.' },
+  naics = [
+    { code: '541511', label: 'Custom Computer Programming Services' },
+    { code: '541512', label: 'Computer Systems Design Services' },
+    { code: '541513', label: 'Computer Facilities Management Services' },
+  ];
+
+  certifications = [
+    { name: 'CISSP', detail: 'Certified Information Systems Security Professional' },
+    { name: 'CCNA, CCNP', detail: 'Cisco Certified Network Associate & Professional' },
+    { name: 'AWS Certified', detail: 'Cloud Practitioner, Solutions Architect' },
+    { name: 'Azure Certified', detail: 'Microsoft Azure Solutions Architect' },
   ];
 
   pad(n: number): string {

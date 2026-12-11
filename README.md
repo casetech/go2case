@@ -85,4 +85,4 @@ Interactive docs are at `/docs` when the backend is running.
 - Set `CORS_ORIGINS` to `https://go2case.com`.
 - Tables are created automatically on first start. Add Alembic migrations before you change the models.
 - Consider rate-limiting `/api/auth/login` at the proxy.
-- Fill in the yellow `[PLACEHOLDERS]` on the home page (`frontend/src/app/pages/home/home.component.html`): NAICS codes, socioeconomic status, clearance, contract vehicles, certifications, past performance, phone and contact email.
+- Home page content comes from the capability statement (`frontend/public/case-technologies-capability-statement.pdf`). Edit `frontend/src/app/pages/home/home.component.ts` when it changes.

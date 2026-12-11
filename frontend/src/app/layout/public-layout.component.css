@@ -1,0 +1,30 @@
+.skip { position: absolute; left: -999px; top: 8px; background: #fff; color: #0A0A0A; padding: 8px 12px; z-index: 100; }
+.skip:focus { left: 8px; }
+
+.site-header { background: var(--ink); border-bottom: 1px solid var(--line-dark); position: relative; z-index: 10; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-weight: 600; font-size: 19px; letter-spacing: -0.01em; }
+.brand:hover { color: #fff; }
+
+.nav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.nav a { color: var(--soft-on-dark); text-decoration: none; font-size: 15px; }
+.nav a:hover, .nav a.active { color: #fff; }
+.nav a.nav-cta { background: #fff; color: var(--ink); font-weight: 600; padding: 12px 18px; border-radius: 6px; }
+.nav a.nav-cta:hover { background: var(--soft-on-dark); }
+
+.menu-toggle { display: none; background: none; border: 1px solid var(--line-dark-2); color: #fff; border-radius: 6px; width: 44px; height: 44px; cursor: pointer; place-items: center; }
+
+@media (max-width: 900px) {
+  .menu-toggle { display: grid; }
+  .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--ink); border-bottom: 1px solid var(--line-dark); flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; }
+  .nav.open { display: flex; }
+  .nav a { padding: 12px 0; border-bottom: 1px solid var(--line-dark); }
+  .nav a.nav-cta { margin-top: 12px; text-align: center; border-bottom: 0; }
+}
+
+.site-footer { background: var(--ink); color: var(--muted-on-dark); padding: 48px 0; font-size: 14px; }
+.foot { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
+.foot-brand { color: #fff; font-weight: 600; }
+.foot-nav { display: flex; flex-wrap: wrap; gap: 20px; }
+.foot-nav a { color: var(--soft-on-dark); text-decoration: none; }
+.foot-nav a:hover { color: #fff; }

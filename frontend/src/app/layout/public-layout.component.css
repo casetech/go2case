@@ -2,8 +2,9 @@
 .skip:focus { left: 8px; }
 
 .site-header { background: var(--ink); border-bottom: 1px solid var(--line-dark); position: relative; z-index: 10; }
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
-.brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-weight: 600; font-size: 19px; letter-spacing: -0.01em; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
+.brand { display: flex; align-items: center; text-decoration: none; }
+.brand img { display: block; height: 60px; width: auto; }
 .brand:hover { color: #fff; }
 
 .nav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
@@ -24,7 +25,7 @@
 
 .site-footer { background: var(--ink); color: var(--muted-on-dark); padding: 48px 0; font-size: 14px; }
 .foot { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
-.foot-brand { color: #fff; font-weight: 600; }
+.foot-logo { display: block; height: 72px; width: auto; }
 .foot-nav { display: flex; flex-wrap: wrap; gap: 20px; }
 .foot-nav a { color: var(--soft-on-dark); text-decoration: none; }
 .foot-nav a:hover { color: #fff; }

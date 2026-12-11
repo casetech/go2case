@@ -11,7 +11,7 @@ import { apiErrorMessage } from '../../core/models';
   template: `
     <main class="login-page">
       <div class="login-card">
-        <a routerLink="/" class="brand">Case Technologies</a>
+        <a routerLink="/" class="brand"><img src="case-logo.png" alt="Case Technologies home" width="72" height="80" /></a>
         <h1>Admin sign in</h1>
 
         @if (expired) {
@@ -40,8 +40,8 @@ import { apiErrorMessage } from '../../core/models';
   styles: `
     .login-page { min-height: 100vh; display: grid; place-items: center; background: var(--ink); padding: 24px; }
     .login-card { width: 100%; max-width: 400px; background: #fff; border-radius: 12px; padding: 40px 32px; display: flex; flex-direction: column; gap: 20px; }
-    .brand { font-weight: 600; color: var(--text); text-decoration: none; }
-    .brand:hover { color: var(--red); }
+    .brand { align-self: center; }
+    .brand img { display: block; height: 80px; width: auto; }
     h1 { font-size: 28px; font-weight: 600; }
     form { display: flex; flex-direction: column; gap: 16px; }
   `,

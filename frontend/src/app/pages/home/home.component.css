@@ -25,13 +25,27 @@
 .practice p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
 
 .mt-48 { margin-top: 48px; }
-.row-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
-.video-title { font-size: 17px; font-weight: 600; margin-top: 14px; line-height: 1.35; }
 
 .vehicle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; }
 .vh { margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--red-bright); letter-spacing: 0; }
 .plain { list-style: none; margin: 0; padding: 0; font-size: 16px; line-height: 1.9; }
 .mono { font-family: var(--mono); font-size: 15px; }
+.mt-24 { margin-top: 24px; }
+.glance dd a { color: #fff; text-decoration: none; }
+.glance dd a:hover { color: var(--red-bright); }
+.cap-cta { text-decoration: none; color: inherit; background: var(--bg-soft); }
+.cap-cta:hover { color: inherit; background: #EDEDED; }
+.cap-cta:hover h3 { color: var(--red); }
+.ids { margin: 0; font-size: 15px; line-height: 1.9; }
+.ids > div { display: flex; gap: 12px; }
+.ids dt { color: var(--muted-on-dark); min-width: 52px; }
+.ids dd { margin: 0; font-family: var(--mono); }
+.naics li, .certs li { line-height: 1.5; margin-bottom: 10px; color: var(--soft-on-dark); }
+.naics .mono { color: #fff; margin-right: 6px; }
+.certs strong { color: #fff; font-weight: 600; display: block; }
+.certs span { font-size: 14px; }
+.contact-actions p a { color: var(--muted); }
+.contact-actions p a:hover { color: var(--red); }
 
 .about-text { margin-top: 0; line-height: 1.7; }
 .careers-line { margin: 20px 0 0; font-size: 17px; }

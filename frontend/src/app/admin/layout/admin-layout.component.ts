@@ -13,6 +13,7 @@ import { AuthService } from '../../core/auth.service';
           <span class="title">Case Technologies <span class="tag">Admin</span></span>
           <nav aria-label="Admin">
             <a routerLink="/admin/jobs" routerLinkActive="active">Job board</a>
+            <a routerLink="/admin/courses" routerLinkActive="active">Courses</a>
             <a routerLink="/admin/videos" routerLinkActive="active">Videos</a>
             <a routerLink="/" target="_blank" rel="noopener">View site ↗</a>
             <button type="button" class="signout" (click)="auth.logout()">Sign out</button>

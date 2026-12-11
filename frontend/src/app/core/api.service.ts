@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Job, JobInput, Video, VideoCreate, VideoUpdate } from './models';
+import { Course, CourseInput, Job, JobInput, Video, VideoCreate, VideoUpdate } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -19,6 +19,14 @@ export class ApiService {
 
   publicVideos(): Observable<Video[]> {
     return this.http.get<Video[]>('/api/videos');
+  }
+
+  publicCourses(): Observable<Course[]> {
+    return this.http.get<Course[]>('/api/courses');
+  }
+
+  publicCourse(id: number): Observable<Course> {
+    return this.http.get<Course>(`/api/courses/${id}`);
   }
 
   // ----- Admin: jobs -----
@@ -57,5 +65,27 @@ export class ApiService {
 
   deleteVideo(id: number): Observable<void> {
     return this.http.delete<void>(`/api/admin/videos/${id}`);
+  }
+
+  // ----- Admin: courses -----
+  adminCourses(): Observable<Course[]> {
+    return this.http.get<Course[]>('/api/admin/courses');
+  }
+
+  adminCourse(id: number): Observable<Course> {
+    return this.http.get<Course>(`/api/admin/courses/${id}`);
+  }
+
+  createCourse(course: CourseInput): Observable<Course> {
+    return this.http.post<Course>('/api/admin/courses', course);
+  }
+
+  /** Sending `sessions` replaces the course's whole schedule. */
+  updateCourse(id: number, changes: Partial<CourseInput>): Observable<Course> {
+    return this.http.patch<Course>(`/api/admin/courses/${id}`, changes);
+  }
+
+  deleteCourse(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/courses/${id}`);
   }
 }

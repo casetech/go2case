@@ -38,6 +38,48 @@ docker compose exec backend python -m app.create_admin you@go2case.com
 Open http://localhost:8080 for the site and http://localhost:8080/admin for the admin panel.
 Run `create_admin` again with the same email to reset that admin's password.
 
+
+## CI/CD with Jenkins (local)
+
+A local Jenkins in Docker builds the site once and promotes the same images through three environments:
+
+| Pipeline | What it does | Environment |
+|---|---|---|
+| `go2case-dev` | Runs automatically when `main` changes (checked every 5 min), or on demand. Runs the backend tests, compiles the Angular app, builds both images, deploys them and runs smoke checks. If that all passes, it starts `go2case-test`. | DEV, http://localhost:8081 |
+| `go2case-test` | Deploys the images that passed DEV (nothing is rebuilt) and runs end-to-end checks on every page and API. If they pass, the images are marked `tested`. | TEST, http://localhost:8082 |
+| `go2case-prod` | Releases the `tested` images after you click **Release to PROD**. Tick **ROLLBACK** to restore the previous release. | PROD, http://localhost:8083 |
+
+Each environment has its own database and its own secrets.
+
+**Start Jenkins (Windows):** with Docker Desktop running, double-click **`start-jenkins.cmd`**. On first run it:
+- creates `jenkins/.env` with an admin password and per-environment secrets (this file is never committed);
+- builds the Jenkins image, which downloads plugins and takes a few minutes;
+- opens http://localhost:8090 and prints your login.
+
+Then open `go2case-dev` and click **Build Now**. Stop Jenkins with `stop-jenkins.cmd`; your jobs and build history are kept.
+
+**Other systems:**
+
+```sh
+cp jenkins/.env.example jenkins/.env   # fill in the values
+docker compose -f jenkins/docker-compose.yml --env-file jenkins/.env up -d --build
+```
+
+**Admin login for an environment:** each environment has its own database, so create an admin in each one you use:
+
+```sh
+docker exec -it go2case-dev-backend-1 python -m app.create_admin you@go2case.com
+```
+
+For TEST and PROD, use `go2case-test-backend-1` or `go2case-prod-backend-1` instead.
+
+**How it's built:**
+- Jenkins is configured entirely as code (`jenkins/casc.yaml`): the admin user, the credentials and the three jobs.
+- The pipeline definitions are in `jenkins/pipelines/`.
+- Deploys use `deploy/docker-compose.yml`, through `jenkins/scripts/deploy.sh`.
+- The checks are in `jenkins/scripts/smoke.sh`.
+- Jenkins talks to Docker Desktop through the Docker socket, so the images and environments live alongside your other containers.
+
 ## Local development
 
 **Backend** (needs a running Postgres, e.g. `docker compose up -d db`, then set the same password in `backend/.env`):

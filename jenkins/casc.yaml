@@ -1,0 +1,106 @@
+# Jenkins Configuration as Code. Values like ${NAME} come from jenkins/.env
+# (created by start-jenkins.ps1). Restart Jenkins to apply changes here.
+jenkins:
+  systemMessage: "go2case CI/CD: go2case-dev → go2case-test → go2case-prod"
+  numExecutors: 2
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID:-admin}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://localhost:${JENKINS_PORT:-8090}/"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: go2case-dev-db-password
+              description: Postgres password for the dev environment
+              secret: "${DEV_DB_PASSWORD}"
+          - string:
+              scope: GLOBAL
+              id: go2case-dev-jwt-secret
+              description: JWT signing secret for the dev environment
+              secret: "${DEV_JWT_SECRET}"
+          - string:
+              scope: GLOBAL
+              id: go2case-test-db-password
+              description: Postgres password for the test environment
+              secret: "${TEST_DB_PASSWORD}"
+          - string:
+              scope: GLOBAL
+              id: go2case-test-jwt-secret
+              description: JWT signing secret for the test environment
+              secret: "${TEST_JWT_SECRET}"
+          - string:
+              scope: GLOBAL
+              id: go2case-prod-db-password
+              description: Postgres password for the prod environment
+              secret: "${PROD_DB_PASSWORD}"
+          - string:
+              scope: GLOBAL
+              id: go2case-prod-jwt-secret
+              description: JWT signing secret for the prod environment
+              secret: "${PROD_JWT_SECRET}"
+
+jobs:
+  - script: |
+      def repoUrl = '${GO2CASE_REPO_URL:-https://github.com/casetech/go2case.git}'
+      def repoBranch = '${GO2CASE_BRANCH:-main}'
+
+      // Parameters are declared here (not only in the Jenkinsfiles) so they
+      // exist before a job's first run, e.g. when go2case-dev starts go2case-test.
+      def pipelineFromRepo = { String name, String text, String scriptFile, Closure params ->
+        pipelineJob(name) {
+          description(text)
+          logRotator { numToKeep(30) }
+          parameters(params)
+          definition {
+            cpsScm {
+              scm {
+                git {
+                  remote { url(repoUrl) }
+                  branch('*/' + repoBranch)
+                }
+              }
+              scriptPath('jenkins/pipelines/' + scriptFile)
+              lightweight(true)
+            }
+          }
+        }
+      }
+
+      pipelineFromRepo('go2case-dev',
+        'Builds and tests every new commit, deploys it to DEV (http://localhost:8081), then starts go2case-test with the same images.',
+        'dev.Jenkinsfile', {
+          booleanParam('PROMOTE_TO_TEST', true, 'Start go2case-test with these images when DEV succeeds')
+        })
+
+      pipelineFromRepo('go2case-test',
+        'Deploys images that passed DEV to TEST (http://localhost:8082), runs end-to-end checks against them and marks them "tested".',
+        'test.Jenkinsfile', {
+          stringParam('IMAGE_TAG', '', 'Image tag built by go2case-dev (a commit hash). Leave blank to use the latest dev build.')
+        })
+
+      pipelineFromRepo('go2case-prod',
+        'Promotes a tested release to PROD (http://localhost:8083) after manual approval, or rolls back to the previous release.',
+        'prod.Jenkinsfile', {
+          stringParam('IMAGE_TAG', 'tested', 'Image tag to release. "tested" = the last build that passed go2case-test.')
+          booleanParam('ROLLBACK', false, 'Ignore IMAGE_TAG and redeploy the release that was in PROD before the current one')
+        })
+
+      listView('go2case') {
+        description('go2case delivery pipeline: dev → test → prod')
+        jobs { regex('go2case-.*') }
+        columns { status(); weather(); name(); lastSuccess(); lastFailure(); lastDuration(); buildButton() }
+      }

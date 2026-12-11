@@ -1,0 +1,20 @@
+# Local Jenkins for go2case. Start it with start-jenkins.cmd (Windows) or:
+#   docker compose -f jenkins/docker-compose.yml --env-file jenkins/.env up -d --build
+services:
+  jenkins:
+    build: .
+    image: go2case-jenkins:local
+    container_name: go2case-jenkins
+    restart: unless-stopped
+    # Root inside the container so Jenkins can use the host's Docker socket on
+    # Docker Desktop. Fine for a local CI box; don't expose this port publicly.
+    user: root
+    ports:
+      - "${JENKINS_PORT:-8090}:8080"
+    env_file: .env
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:

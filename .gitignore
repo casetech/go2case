@@ -21,3 +21,6 @@ dist/
 
 # Local run marker from start-local.ps1
 .admin-created
+
+# Local Jenkins secrets
+jenkins/.env

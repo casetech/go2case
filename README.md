@@ -21,6 +21,10 @@ CAGE 8UCW9 · UEI F4C6EMMGLZG4
 - **Job board**: create, edit, publish or unpublish, and delete openings. Drafts never appear on the public site.
 - **Videos**: paste any YouTube link (watch, youtu.be, shorts, embed or live). The title and thumbnail are filled in automatically from YouTube; no API key is needed. You can rename, hide or show, reorder and remove videos.
 
+## Quick start on Windows
+
+With Docker Desktop running, double-click **`start-local.cmd`**. The first time, it creates `.env` with random passwords, builds and starts everything, and asks you to create an admin login. Then it opens http://localhost:8080. Double-click **`stop-local.cmd`** to stop; your data is kept.
+
 ## Run everything with Docker
 
 ```sh

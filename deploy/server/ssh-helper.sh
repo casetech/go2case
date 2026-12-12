@@ -33,6 +33,11 @@ case "$1" in
       ssh $OPTS -o BatchMode=yes -o ServerAliveInterval=30 -i /root/.ssh/id_ed25519 "$TARGET" \
         'umask 077; f=$(mktemp); cat > "$f"; bash "$f"; rc=$?; rm -f "$f"; exit $rc'
     ;;
+  fetch)
+    # Copy $REMOTE_PATH from the server into /out (a folder on the PC).
+    scp -P "${PORT:-22}" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/root/.ssh/known_hosts \
+      -o BatchMode=yes -i /root/.ssh/id_ed25519 "$TARGET:$REMOTE_PATH" /out/
+    ;;
   *)
-    echo "usage: ssh-helper.sh install-key|run|run-sudo" >&2; exit 2 ;;
+    echo "usage: ssh-helper.sh install-key|run|run-sudo|fetch" >&2; exit 2 ;;
 esac

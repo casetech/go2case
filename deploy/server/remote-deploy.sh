@@ -28,14 +28,34 @@ echo "ok"
 
 # ---------------------------------------------------------------- Docker
 step "Docker"
-if ! S docker compose version >/dev/null 2>&1; then
-  echo "Installing Docker Engine + Compose..."
-  if curl -fsSL https://get.docker.com -o /tmp/get-docker.sh && S sh /tmp/get-docker.sh; then
-    echo "Installed from get.docker.com"
+# Prefer Docker's own packages (current Docker Engine) over Ubuntu's old docker.io.
+CE_PKGS="docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin"
+add_docker_repo() {
+  [ -f /etc/apt/sources.list.d/docker.list ] && return 0
+  . /etc/os-release
+  S install -m 0755 -d /etc/apt/keyrings
+  S curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  S chmod a+r /etc/apt/keyrings/docker.asc
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${VERSION_CODENAME} stable" > /tmp/docker.list
+  S cp /tmp/docker.list /etc/apt/sources.list.d/docker.list
+}
+docker_major() { S docker version --format '{{.Server.Version}}' 2>/dev/null | cut -d. -f1; }
+
+if ! S docker compose version >/dev/null 2>&1 || [ "$(docker_major || echo 0)" -lt 24 ] 2>/dev/null; then
+  echo "Installing current Docker Engine from download.docker.com..."
+  add_docker_repo
+  S apt-get update -qq
+  if dpkg -s docker.io >/dev/null 2>&1; then
+    echo "Replacing Ubuntu's docker.io package (existing images and volumes are kept)"
+    S env DEBIAN_FRONTEND=noninteractive apt-get remove -y -qq docker.io containerd runc || true
+  fi
+  if S env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $CE_PKGS; then
+    echo "Installed Docker CE"
+    # Drop the standalone Compose plugin an earlier run may have added; Docker CE ships its own.
+    S rm -f /usr/local/lib/docker/cli-plugins/docker-compose
   else
-    echo "get.docker.com failed; falling back to Ubuntu's docker.io package + Compose plugin"
-    S apt-get update -y
-    S apt-get install -y docker.io
+    echo "Docker CE packages unavailable; using Ubuntu's docker.io + Compose plugin"
+    S env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io
     S mkdir -p /usr/local/lib/docker/cli-plugins
     S curl -fsSL "https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-$(uname -m)" \
       -o /usr/local/lib/docker/cli-plugins/docker-compose
@@ -73,12 +93,25 @@ fi
 # ---------------------------------------------------------------- App
 step "Building and starting the app (first build takes several minutes)"
 cd "$APP_DIR"
-S docker compose -p go2case -f deploy/server/docker-compose.yml --env-file "$ENV_FILE" up -d --build --remove-orphans
+show_app_logs() {
+  echo; echo "---- container status ----"
+  S docker compose -p go2case -f deploy/server/docker-compose.yml --env-file "$ENV_FILE" ps -a || true
+  for svc in backend db frontend; do
+    echo; echo "---- last log lines: $svc ----"
+    S docker compose -p go2case -f deploy/server/docker-compose.yml --env-file "$ENV_FILE" logs --no-color --tail 80 "$svc" 2>&1 || true
+  done
+  echo; echo "---- backend health checks ----"
+  S docker inspect --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}' go2case-backend-1 2>&1 | tail -20 || true
+}
+if ! S docker compose -p go2case -f deploy/server/docker-compose.yml --env-file "$ENV_FILE" up -d --build --remove-orphans; then
+  show_app_logs
+  fail "The app didn't start (details above). Apache and the existing sites were not changed."
+fi
 for i in $(seq 1 60); do
   if curl -fsS "http://127.0.0.1:${WEB_PORT}/api/health" >/dev/null 2>&1; then break; fi
   sleep 3
 done
-curl -fsS "http://127.0.0.1:${WEB_PORT}/api/health" || fail "The app didn't come up. See: sudo docker compose -p go2case -f ~/go2case/deploy/server/docker-compose.yml logs"
+curl -fsS "http://127.0.0.1:${WEB_PORT}/api/health" || { show_app_logs; fail "The app didn't come up (details above). Apache and the existing sites were not changed."; }
 echo
 S docker compose -p go2case -f deploy/server/docker-compose.yml ps
 

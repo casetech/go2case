@@ -29,3 +29,5 @@ jenkins/.env
 deploy/server/server-report.txt
 deploy/server/deploy-log.txt
 deploy/server/.env
+deploy/server/upgrade-log.txt
+deploy/server/backups/

@@ -80,6 +80,29 @@ For TEST and PROD, use `go2case-test-backend-1` or `go2case-prod-backend-1` inst
 - The checks are in `jenkins/scripts/smoke.sh`.
 - Jenkins talks to Docker Desktop through the Docker socket, so the images and environments live alongside your other containers.
 
+## Server (go2case.com)
+
+The live server is a Linode (Ubuntu) where Apache also hosts other sites, including WordPress. The new site runs alongside them:
+- Docker runs it on `127.0.0.1:8085`, so it isn't reachable from the internet directly.
+- A separate Apache site for **new.go2case.com** passes requests through to it, with HTTPS from Let's Encrypt via certbot.
+- Each Apache change is config-tested and undone if the test fails, so the other sites are never touched.
+
+From Windows, with Docker Desktop running and `CASETECH_USER` and `CASETECH_PASSWORD` set in `.env`:
+
+1. **`server-check.cmd`** (one time): creates the deploy key `%USERPROFILE%\.ssh\go2case_deploy` and adds it to the server, logging in once with the password. It then writes a read-only report to `deploy/server/server-report.txt`.
+2. **`deploy-server.cmd`**: deploys `main` to https://new.go2case.com. Run it again whenever you want to update the server.
+   - **First run:** installs Docker on the server, clones the repo to `~/go2case`, and creates `~/go2case/deploy/server/.env` with new secrets.
+   - **Every run:** builds and starts the app, adds the Apache site, and gets the certificate once DNS for new.go2case.com points at the server.
+
+**Create an admin on the server:**
+
+```sh
+ssh -i ~/.ssh/go2case_deploy <user>@go2case.com
+sudo docker compose -p go2case -f ~/go2case/deploy/server/docker-compose.yml exec backend python -m app.create_admin you@go2case.com
+```
+
+**Moving go2case.com over (later):** back up the WordPress site, then point the `go2case.com` Apache sites at `127.0.0.1:8085`, the same way the `new.go2case.com` site does.
+
 ## Local development
 
 **Backend** (needs a running Postgres, e.g. `docker compose up -d db`, then set the same password in `backend/.env`):

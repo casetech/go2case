@@ -24,3 +24,8 @@ dist/
 
 # Local Jenkins secrets
 jenkins/.env
+
+# Server deploy: local logs and server-side secrets
+deploy/server/server-report.txt
+deploy/server/deploy-log.txt
+deploy/server/.env

@@ -1,0 +1,56 @@
+# go2case on the go2case.com server (Linode, Ubuntu, Apache in front).
+# Apache terminates HTTPS for new.go2case.com / go2case.com and proxies to
+# 127.0.0.1:${WEB_PORT}. Nothing here is reachable from the internet directly.
+#   sudo docker compose -p go2case -f deploy/server/docker-compose.yml --env-file deploy/server/.env up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: go2case
+      POSTGRES_USER: case
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/server/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U case -d go2case"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ../../backend
+      target: runtime
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://case:${POSTGRES_PASSWORD}@db:5432/go2case
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/server/.env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://new.go2case.com}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  frontend:
+    build: ../../frontend
+    restart: unless-stopped
+    ports:
+      # Loopback only: Apache is the public entry point.
+      - "127.0.0.1:${WEB_PORT:-8085}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

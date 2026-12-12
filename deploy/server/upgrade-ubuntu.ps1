@@ -107,6 +107,21 @@ if (-not $hopRunning -and $release -eq '20.04' -and $info -notmatch 'BACKUP=') {
     exit 0
 }
 
+$needsFix = ($release -eq '22.04' -and $info -match 'SPLIT_USR') -or ($info -match 'UNIT_RESULT=(exit-code|signal|core-dump|timeout)')
+if (-not $hopRunning -and $release -in @('20.04', '22.04') -and $needsFix) {
+    # ---------------- Repair after a failed hop / convert to merged /usr (needed for 24.04)
+    Write-Host "`nREPAIR: the last upgrade attempt didn't finish, or the server needs a merged /usr for Ubuntu 24.04." -ForegroundColor Cyan
+    Write-Host "This checks the package system, repairs it, converts to merged /usr (Ubuntu's usrmerge package) and reboots." -ForegroundColor Cyan
+    if (-not (Confirm-Yes "Run the repair now?")) { exit 0 }
+    $out = Invoke-Stage "fix"
+    if ($script:stageExit -ne 0 -or $out -notmatch 'FIX_DONE') { Write-Host "The repair stopped - see above. Paste it to Claude, or restore the Linode snapshot." -ForegroundColor Red; exit 1 }
+    Invoke-Stage "reboot" | Out-Null
+    $after = Wait-ForServer 15
+    if (-not $after) { Write-Host "The server hasn't come back yet. Check it in the Linode dashboard (Lish console)." -ForegroundColor Red; exit 1 }
+    Write-Host "Repair done and the server is back. Run upgrade-ubuntu.cmd again to continue the upgrade." -ForegroundColor Green
+    exit 0
+}
+
 if ($hopRunning -or $release -in @('20.04', '22.04')) {
     # ---------------- Stage 2/3: one release hop
     $next = if ($release -eq '20.04') { '22.04' } else { '24.04' }

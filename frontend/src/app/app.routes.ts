@@ -30,6 +30,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/courses/courses.component').then((m) => m.CoursesComponent),
       },
       {
+        path: 'courses/register',
+        title: 'Course registration | Case Technologies',
+        loadComponent: () => import('./pages/register/register.component').then((m) => m.RegisterComponent),
+      },
+      {
         path: 'courses/:id',
         title: 'Course | Case Technologies',
         loadComponent: () =>
@@ -86,6 +91,12 @@ export const routes: Routes = [
         title: 'Edit course | Admin',
         loadComponent: () =>
           import('./admin/course-form/course-form.component').then((m) => m.CourseFormComponent),
+      },
+      {
+        path: 'registrations',
+        title: 'Registrations | Admin',
+        loadComponent: () =>
+          import('./admin/registrations/admin-registrations.component').then((m) => m.AdminRegistrationsComponent),
       },
       {
         path: 'videos',

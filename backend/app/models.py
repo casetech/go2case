@@ -98,3 +98,49 @@ class CourseSession(Base):
     is_full: Mapped[bool] = mapped_column(Boolean, default=False)
 
     course: Mapped[Course] = relationship(back_populates="sessions")
+
+
+class Registration(Base):
+    """Someone signing up for a course (optionally a specific class date).
+
+    Course and session details are copied in (course_title, session_label, amount_cents) so the
+    record still reads correctly if the course or date is later edited or deleted.
+    Payment fields are ready for Stripe Checkout; until it's connected, payment_status stays
+    "not_started" and the admin follows up by email.
+    """
+
+    __tablename__ = "registrations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    course_id: Mapped[int | None] = mapped_column(
+        ForeignKey("courses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    session_id: Mapped[int | None] = mapped_column(
+        ForeignKey("course_sessions.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    course_title: Mapped[str] = mapped_column(String(200))
+    session_label: Mapped[str] = mapped_column(String(300), default="")
+
+    name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str] = mapped_column(String(255), index=True)
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    organization: Mapped[str] = mapped_column(String(200), default="")
+    seats: Mapped[int] = mapped_column(Integer, default=1)
+    note: Mapped[str] = mapped_column(Text, default="")
+
+    # Admin workflow: new -> contacted -> confirmed (or waitlisted / cancelled)
+    status: Mapped[str] = mapped_column(String(20), default="new", index=True)
+    admin_notes: Mapped[str] = mapped_column(Text, default="")
+
+    # Payment (Stripe-ready). amount_cents = price at the time of registration x seats.
+    amount_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    currency: Mapped[str] = mapped_column(String(3), default="usd")
+    payment_status: Mapped[str] = mapped_column(String(20), default="not_started")
+    stripe_checkout_session_id: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    stripe_payment_intent_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )

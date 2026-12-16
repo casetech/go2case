@@ -1,8 +1,20 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Course, CourseInput, Job, JobInput, Video, VideoCreate, VideoUpdate } from './models';
+import {
+  Course,
+  CourseInput,
+  Job,
+  JobInput,
+  Registration,
+  RegistrationCreate,
+  RegistrationReceipt,
+  RegistrationStatus,
+  Video,
+  VideoCreate,
+  VideoUpdate,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -27,6 +39,10 @@ export class ApiService {
 
   publicCourse(id: number): Observable<Course> {
     return this.http.get<Course>(`/api/courses/${id}`);
+  }
+
+  register(courseId: number, body: RegistrationCreate): Observable<RegistrationReceipt> {
+    return this.http.post<RegistrationReceipt>(`/api/courses/${courseId}/registrations`, body);
   }
 
   // ----- Admin: jobs -----
@@ -87,5 +103,26 @@ export class ApiService {
 
   deleteCourse(id: number): Observable<void> {
     return this.http.delete<void>(`/api/admin/courses/${id}`);
+  }
+
+  // ----- Admin: registrations -----
+  adminRegistrations(status?: RegistrationStatus | ''): Observable<Registration[]> {
+    const params = status ? new HttpParams().set('status_filter', status) : undefined;
+    return this.http.get<Registration[]>('/api/admin/registrations', { params });
+  }
+
+  registrationCounts(): Observable<{ new: number; total: number }> {
+    return this.http.get<{ new: number; total: number }>('/api/admin/registrations/counts');
+  }
+
+  updateRegistration(
+    id: number,
+    changes: Partial<Pick<Registration, 'status' | 'admin_notes' | 'payment_status'>>,
+  ): Observable<Registration> {
+    return this.http.patch<Registration>(`/api/admin/registrations/${id}`, changes);
+  }
+
+  deleteRegistration(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/registrations/${id}`);
   }
 }

@@ -90,6 +90,7 @@ class VideoOut(BaseModel):
 # ---------- Courses ----------
 
 class SessionIn(BaseModel):
+    id: int | None = Field(default=None, description="Existing session to update; omit for a new one")
     start_date: date
     end_date: date | None = None
     schedule: str = Field(default="", max_length=120)
@@ -108,7 +109,7 @@ class SessionIn(BaseModel):
 
 class SessionOut(SessionIn):
     model_config = ConfigDict(from_attributes=True)
-    id: int
+    id: int  # type: ignore[assignment]
 
 
 class CourseBase(BaseModel):
@@ -152,3 +153,67 @@ class CourseOut(CourseBase):
     sessions: list[SessionOut]
     created_at: datetime
     updated_at: datetime
+
+
+# ---------- Registrations ----------
+
+REGISTRATION_STATUSES = ("new", "contacted", "confirmed", "waitlisted", "cancelled")
+PAYMENT_STATUSES = ("not_started", "pending", "paid", "refunded", "failed", "not_required")
+_EMAIL_RE = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+
+class RegistrationCreate(BaseModel):
+    session_id: int | None = Field(default=None, description="Class date; omit to register interest in the course")
+    name: str = Field(min_length=1, max_length=200)
+    email: str = Field(min_length=3, max_length=255, pattern=_EMAIL_RE)
+    phone: str = Field(default="", max_length=40)
+    organization: str = Field(default="", max_length=200)
+    seats: int = Field(default=1, ge=1, le=50)
+    note: str = Field(default="", max_length=2000)
+    # Honeypot: real visitors never see or fill this field.
+    website: str = Field(default="", max_length=200)
+
+
+class RegistrationReceipt(BaseModel):
+    """What the visitor gets back after registering."""
+
+    id: int
+    course_title: str
+    session_label: str
+    seats: int
+    amount_cents: int | None
+    payment_required: bool
+    message: str
+
+
+class RegistrationUpdate(BaseModel):
+    status: str | None = Field(default=None, pattern="^(" + "|".join(REGISTRATION_STATUSES) + ")$")
+    admin_notes: str | None = Field(default=None, max_length=5000)
+    payment_status: str | None = Field(default=None, pattern="^(" + "|".join(PAYMENT_STATUSES) + ")$")
+
+
+class RegistrationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    course_id: int | None
+    session_id: int | None
+    course_title: str
+    session_label: str
+    name: str
+    email: str
+    phone: str
+    organization: str
+    seats: int
+    note: str
+    status: str
+    admin_notes: str
+    amount_cents: int | None
+    currency: str
+    payment_status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class RegistrationCounts(BaseModel):
+    new: int
+    total: int

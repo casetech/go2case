@@ -4,3 +4,5 @@ echo "RELEASE=$(release)"
 [ -f "$STATE/post-done.txt" ] && echo "POST_DONE_BEFORE=yes"
 echo "UNIT=$(systemctl show go2case-dist-upgrade -p ActiveState --value 2>/dev/null || echo none)"
 [ -f /var/run/reboot-required ] && echo "REBOOT_REQUIRED" || true
+{ [ -L /bin ] && [ -L /lib ]; } || echo "SPLIT_USR"
+echo "UNIT_RESULT=$(systemctl show go2case-dist-upgrade -p Result --value 2>/dev/null || echo none)"

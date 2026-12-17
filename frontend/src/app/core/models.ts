@@ -68,6 +68,51 @@ export interface Course {
 
 export type CourseInput = Omit<Course, 'id' | 'created_at' | 'updated_at'>;
 
+export interface RegistrationCreate {
+  session_id: number | null;
+  name: string;
+  email: string;
+  phone: string;
+  organization: string;
+  seats: number;
+  note: string;
+  website: string; // honeypot, always empty for real visitors
+}
+
+export interface RegistrationReceipt {
+  id: number;
+  course_title: string;
+  session_label: string;
+  seats: number;
+  amount_cents: number | null;
+  payment_required: boolean;
+  message: string;
+}
+
+export type RegistrationStatus = 'new' | 'contacted' | 'confirmed' | 'waitlisted' | 'cancelled';
+export type PaymentStatus = 'not_started' | 'pending' | 'paid' | 'refunded' | 'failed' | 'not_required';
+
+export interface Registration {
+  id: number;
+  course_id: number | null;
+  session_id: number | null;
+  course_title: string;
+  session_label: string;
+  name: string;
+  email: string;
+  phone: string;
+  organization: string;
+  seats: number;
+  note: string;
+  status: RegistrationStatus;
+  admin_notes: string;
+  amount_cents: number | null;
+  currency: string;
+  payment_status: PaymentStatus;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface TokenResponse {
   access_token: string;
   token_type: string;

@@ -22,7 +22,8 @@ interface CourseCard {
       <div class="wrap">
         <p class="eyebrow">Training</p>
         <h1>Courses for government technology teams.</h1>
-        <p>Hands-on training in cloud, DevSecOps and modern software delivery, taught by engineers who do the work.</p>
+        <p>Hands-on training in security, cloud, infrastructure and AI, taught by engineers who do the work.</p>
+        <a routerLink="/courses/register" class="btn btn-primary hero-cta">Register for a course</a>
       </div>
     </section>
 
@@ -90,6 +91,7 @@ interface CourseCard {
     </section>
   `,
   styles: `
+    .hero-cta { margin-top: 28px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
     .chip { font: 500 14px var(--sans); min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid #C4C4C4; background: #fff; color: var(--text); cursor: pointer; }
     .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }

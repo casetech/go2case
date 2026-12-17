@@ -240,6 +240,7 @@ export class CourseFormComponent {
   addSession(s?: CourseSession): void {
     this.sessions.push(
       this.fb.nonNullable.group({
+        id: [s?.id ?? (null as number | null)],
         start_date: [s?.start_date ?? '', Validators.required],
         end_date: [s?.end_date ?? ''],
         schedule: [s?.schedule ?? ''],
@@ -283,6 +284,7 @@ export class CourseFormComponent {
         return this.fail(`Class ${n}: seats left must be a whole number.`);
       }
       sessions.push({
+        id: raw['id'] ?? undefined,
         start_date: raw['start_date'],
         end_date: raw['end_date'] || null,
         schedule: (raw['schedule'] ?? '').trim(),

@@ -34,7 +34,24 @@ def _public_view(course: Course) -> CourseOut:
 
 
 def _session_models(sessions: list[SessionIn]) -> list[CourseSession]:
-    return [CourseSession(**s.model_dump()) for s in sessions]
+    return [CourseSession(**s.model_dump(exclude={"id"})) for s in sessions]
+
+
+def _apply_sessions(course: Course, sessions: list[SessionIn]) -> None:
+    """Make the course's schedule match `sessions`, keeping the ids of dates that already exist
+    (so registrations stay linked to their class). Dates not sent are removed."""
+    existing = {s.id: s for s in course.sessions}
+    result: list[CourseSession] = []
+    for item in sessions:
+        data = item.model_dump(exclude={"id"})
+        current = existing.get(item.id) if item.id is not None else None
+        if current is not None:
+            for field, value in data.items():
+                setattr(current, field, value)
+            result.append(current)
+        else:
+            result.append(CourseSession(**data))
+    course.sessions = result
 
 
 # ---------- Public ----------
@@ -91,7 +108,7 @@ def update_course(course_id: int, body: CourseUpdate, db: Session = Depends(get_
     for field, value in changes.items():
         setattr(course, field, value)
     if body.sessions is not None:
-        course.sessions = _session_models(body.sessions)
+        _apply_sessions(course, body.sessions)
     db.commit()
     db.refresh(course)
     return course

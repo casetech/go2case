@@ -15,6 +15,7 @@ interface SessionRow {
   seats: number | null;
   href: string;
   external: boolean;
+  sessionId: number | undefined;
 }
 
 @Component({
@@ -69,7 +70,11 @@ interface SessionRow {
                           @if (r.isFull) {
                             <span class="full">Full</span>
                           } @else {
-                            <a class="btn btn-primary btn-sm" [href]="r.href" [attr.target]="r.external ? '_blank' : null" rel="noopener noreferrer">Register</a>
+                            @if (r.external) {
+                              <a class="btn btn-primary btn-sm" [href]="r.href" target="_blank" rel="noopener noreferrer">Register</a>
+                            } @else {
+                              <a class="btn btn-primary btn-sm" routerLink="/courses/register" [queryParams]="{ course: c.id, session: r.sessionId }">Register</a>
+                            }
                             @if (r.seats !== null) { <div class="muted seats">{{ r.seats }} seats</div> }
                           }
                         </td>
@@ -81,7 +86,8 @@ interface SessionRow {
             } @else {
               <p class="lead first">
                 No dates are scheduled right now.
-                <a [href]="requestHref()">Ask about the next class or private training for your team</a>.
+                <a routerLink="/courses/register" [queryParams]="{ course: c.id }">Register your interest</a>
+                and we'll contact you when the next class is set.
               </p>
             }
 
@@ -101,7 +107,8 @@ interface SessionRow {
               @if (c.duration) {
                 <div><span class="label">Length</span><span>{{ c.duration }}</span></div>
               }
-              <a class="btn btn-dark" [href]="requestHref()">Private or group training</a>
+              <a class="btn btn-primary" routerLink="/courses/register" [queryParams]="{ course: c.id }">Register</a>
+              <a class="private" [href]="requestHref()">Private or group training for your team →</a>
             </div>
           </aside>
         </div>
@@ -129,6 +136,7 @@ interface SessionRow {
     .facts > div { display: flex; flex-direction: column; gap: 2px; }
     .label { font-size: 13px; color: var(--muted); }
     .big { font-size: 28px; font-weight: 600; }
+    .private { font-size: 14px; text-align: center; }
   `,
 })
 export class CourseDetailComponent {
@@ -155,6 +163,7 @@ export class CourseDetailComponent {
         seats: s.seats,
         href: reg.href,
         external: reg.external,
+        sessionId: s.id,
       };
     });
   });
@@ -185,10 +194,9 @@ export class CourseDetailComponent {
     });
   }
 
-  private registerLink(c: Course, s: CourseSession): { href: string; external: boolean } {
+  /** An external registration link set in the admin panel wins; otherwise the on-site form. */
+  private registerLink(c: Course, _s: CourseSession): { href: string; external: boolean } {
     if (c.register_url) return { href: c.register_url, external: true };
-    const to = c.register_email || 'training@go2case.com';
-    const subject = `Registration: ${c.title} (${formatDateRange(s.start_date, s.end_date)})`;
-    return { href: `mailto:${to}?subject=${encodeURIComponent(subject)}`, external: false };
+    return { href: '', external: false };
   }
 }

@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     jwt_expires_minutes: int = 480
     # Comma-separated list of origins allowed to call the API from a browser.
     cors_origins: str = "http://localhost:4200"
+    # Add the standard course catalog when a site has no courses yet.
+    seed_default_courses: bool = True
 
     @property
     def cors_origin_list(self) -> list[str]:

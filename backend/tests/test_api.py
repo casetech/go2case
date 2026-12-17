@@ -9,6 +9,7 @@ pytest.importorskip("sqlalchemy")
 _db_file = os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ["DATABASE_URL"] = f"sqlite:///{_db_file}"
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256"
+os.environ["SEED_DEFAULT_COURSES"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -25,6 +26,10 @@ PASSWORD = "correct-horse-battery"
 
 @pytest.fixture
 def client():
+    from app import registrations as reg_helpers
+
+    reg_helpers.per_client.reset()
+    reg_helpers.overall.reset()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
@@ -210,3 +215,146 @@ def test_course_validation(client, auth):
 def test_course_admin_needs_token(client):
     assert client.get("/api/admin/courses").status_code == 401
     assert client.post("/api/admin/courses", json={"title": "x"}).status_code == 401
+
+
+# ---------- Registrations ----------
+
+def _published_course(client, auth, **extra):
+    body = {
+        "title": "Intro to AWS",
+        "price_cents": 49500,
+        "is_published": True,
+        "sessions": [
+            {"start_date": _future(20), "end_date": _future(21), "delivery": "Virtual", "seats": 10},
+            {"start_date": _future(40), "delivery": "In person", "location": "Washington, DC", "is_full": True},
+            {"start_date": _future(-30), "delivery": "Virtual"},
+        ],
+    }
+    body.update(extra)
+    r = client.post("/api/admin/courses", headers=auth, json=body)
+    assert r.status_code == 201, r.text
+    course = r.json()
+    by_delivery = {s["delivery"] + ("-past" if s["start_date"] < _future(0) else ""): s["id"] for s in course["sessions"]}
+    return course, by_delivery
+
+
+def _person(**extra):
+    data = {"name": "Dana Lee", "email": "Dana@Agency.gov", "organization": "DHS", "note": "Can we pay by PO?"}
+    data.update(extra)
+    return data
+
+
+def test_register_for_a_class(client, auth):
+    course, ids = _published_course(client, auth)
+    r = client.post(f"/api/courses/{course['id']}/registrations", json=_person(session_id=ids["Virtual"], seats=2))
+    assert r.status_code == 201, r.text
+    receipt = r.json()
+    assert receipt["amount_cents"] == 99000
+    assert receipt["payment_required"] is False
+    assert receipt["session_label"].endswith("Virtual")
+
+    regs = client.get("/api/admin/registrations", headers=auth).json()
+    assert len(regs) == 1
+    rec = regs[0]
+    assert rec["email"] == "dana@agency.gov"
+    assert rec["status"] == "new"
+    assert rec["payment_status"] == "not_started"
+    assert rec["note"] == "Can we pay by PO?"
+    assert rec["course_title"] == "Intro to AWS"
+    assert client.get("/api/admin/registrations/counts", headers=auth).json() == {"new": 1, "total": 1}
+
+
+def test_register_validation(client, auth):
+    course, ids = _published_course(client, auth)
+    url = f"/api/courses/{course['id']}/registrations"
+    assert client.post(url, json=_person(session_id=ids["In person"])).status_code == 422       # full
+    assert client.post(url, json=_person(session_id=ids["Virtual-past"])).status_code == 422    # past
+    assert client.post(url, json=_person(session_id=ids["Virtual"], seats=11)).status_code == 422  # too many
+    assert client.post(url, json=_person()).status_code == 422                                  # date needed
+    assert client.post(url, json=_person(session_id=ids["Virtual"], email="not-an-email")).status_code == 422
+    assert client.post(url, json=_person(session_id=ids["Virtual"], name="")).status_code == 422
+    assert client.post("/api/courses/999/registrations", json=_person()).status_code == 404
+    assert client.get("/api/admin/registrations", headers=auth).json() == []
+
+
+def test_register_interest_when_no_dates(client, auth):
+    course, _ = _published_course(client, auth, sessions=[])
+    r = client.post(f"/api/courses/{course['id']}/registrations", json=_person())
+    assert r.status_code == 201
+    assert r.json()["session_label"] == "Date to be arranged"
+
+
+def test_session_from_other_course_is_rejected(client, auth):
+    a, ids = _published_course(client, auth)
+    b, _ = _published_course(client, auth, title="Other")
+    r = client.post(f"/api/courses/{b['id']}/registrations", json=_person(session_id=ids["Virtual"]))
+    assert r.status_code == 422
+
+
+def test_honeypot_stores_nothing(client, auth):
+    course, ids = _published_course(client, auth)
+    r = client.post(f"/api/courses/{course['id']}/registrations",
+                    json=_person(session_id=ids["Virtual"], website="http://spam.example"))
+    assert r.status_code == 201
+    assert client.get("/api/admin/registrations", headers=auth).json() == []
+
+
+def test_rate_limit(client, auth):
+    course, ids = _published_course(client, auth)
+    url = f"/api/courses/{course['id']}/registrations"
+    codes = [client.post(url, json=_person(session_id=ids["Virtual"])).status_code for _ in range(6)]
+    assert codes[:5] == [201] * 5 and codes[5] == 429
+
+
+def test_admin_follow_up(client, auth):
+    course, ids = _published_course(client, auth)
+    rid = client.post(f"/api/courses/{course['id']}/registrations", json=_person(session_id=ids["Virtual"])).json()["id"]
+    r = client.patch(f"/api/admin/registrations/{rid}", headers=auth,
+                     json={"status": "contacted", "admin_notes": "Emailed invoice details"})
+    assert r.status_code == 200
+    assert r.json()["status"] == "contacted"
+    assert r.json()["admin_notes"] == "Emailed invoice details"
+    assert client.patch(f"/api/admin/registrations/{rid}", headers=auth, json={"status": "bogus"}).status_code == 422
+    assert client.get("/api/admin/registrations?status_filter=contacted", headers=auth).json()[0]["id"] == rid
+    assert client.get("/api/admin/registrations?status_filter=new", headers=auth).json() == []
+    assert client.delete(f"/api/admin/registrations/{rid}", headers=auth).status_code == 204
+    assert client.get("/api/admin/registrations", headers=auth).json() == []
+
+
+def test_registrations_admin_needs_login(client):
+    assert client.get("/api/admin/registrations").status_code == 401
+    assert client.get("/api/admin/registrations/counts").status_code == 401
+
+
+def test_editing_course_keeps_session_ids(client, auth):
+    course, ids = _published_course(client, auth)
+    sessions = client.get(f"/api/admin/courses/{course['id']}", headers=auth).json()["sessions"]
+    keep = [s for s in sessions if s["id"] == ids["Virtual"]][0]
+    keep["location"] = "Zoom"
+    r = client.patch(f"/api/admin/courses/{course['id']}", headers=auth,
+                     json={"sessions": [keep, {"start_date": _future(90), "delivery": "Hybrid"}]})
+    assert r.status_code == 200
+    new_sessions = r.json()["sessions"]
+    assert ids["Virtual"] in [s["id"] for s in new_sessions]
+    assert [s for s in new_sessions if s["id"] == ids["Virtual"]][0]["location"] == "Zoom"
+    assert len(new_sessions) == 2
+
+
+def test_new_site_has_default_courses(client):
+    from app.seed_courses import DEFAULT_COURSES, seed_if_empty
+
+    with SessionLocal() as db:
+        seed_if_empty(db)
+    titles = [c["title"] for c in client.get("/api/courses").json()]
+    assert titles == [c["title"] for c in DEFAULT_COURSES]
+
+
+def test_seed_adds_only_missing(client, auth):
+    from app.seed_courses import add_missing_courses
+
+    client.post("/api/admin/courses", headers=auth, json={"title": "Linux", "is_published": True})
+    with SessionLocal() as db:
+        added = add_missing_courses(db)
+    assert "Linux" not in added and len(added) == 4
+    with SessionLocal() as db:
+        assert add_missing_courses(db) == []

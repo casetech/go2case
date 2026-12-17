@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .database import Base, engine
-from .routers import admin_jobs, admin_videos, auth, courses, public
+from .routers import admin_jobs, admin_videos, auth, courses, public, registrations
 
 log = logging.getLogger("go2case")
 
@@ -18,6 +18,16 @@ async def lifespan(app: FastAPI):
         log.warning("JWT_SECRET is the default value. Set a long random JWT_SECRET before going live.")
     # Creates any missing tables. For later schema changes, add Alembic migrations.
     Base.metadata.create_all(bind=engine)
+    # A brand-new site starts with the standard course catalog.
+    from .database import SessionLocal
+    from .seed_courses import seed_if_empty
+
+    added = []
+    if settings.seed_default_courses:
+        with SessionLocal() as db:
+            added = seed_if_empty(db)
+    if added:
+        log.info("Added default courses: %s", ", ".join(added))
     yield
 
 
@@ -36,6 +46,8 @@ def create_app() -> FastAPI:
     app.include_router(admin_videos.router)
     app.include_router(courses.public_router)
     app.include_router(courses.admin_router)
+    app.include_router(registrations.public_router)
+    app.include_router(registrations.admin_router)
 
     @app.get("/api/health", tags=["health"])
     def health():

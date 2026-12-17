@@ -15,12 +15,14 @@ CAGE 8UCW9 · UEI F4C6EMMGLZG4
 - `/`: home page (black and red design): capabilities, delivery approach, past performance, latest videos, contract vehicles, about, contact
 - `/careers`: job board with search and a department filter; `/careers/:id` is the full posting with an apply button
 - `/courses`: training catalog with category filter, next date and price; `/courses/:id` lists every upcoming class with its dates, format, price and a Register button
+- `/courses/register`: registration form where visitors choose a course (and class date, if any), seats, contact details and a note. No payment yet (see below).
 - `/videos`: videos from the company YouTube channel. Each loads YouTube's player only when clicked, via youtube-nocookie.com.
 
 **Admin panel** (`/admin`)
 - Sign in with email and password. The session lasts 8 hours and ends when the browser closes.
 - **Job board**: create, edit, publish or unpublish, and delete openings. Drafts never appear on the public site.
 - **Courses**: create courses with a category, length, description, price (or “Contact us”) and a registration link or email. Add as many dates as you like, each with its own time, format (virtual, in person or hybrid), location, optional price override, seats left and a “full” switch. Past dates disappear from the public site automatically.
+- **Registrations**: an inbox of course sign-ups, with a red count of new ones in the menu. Reply by email (which marks it *Contacted*), set a status (new, contacted, confirmed, waitlisted or cancelled), keep internal notes, or delete.
 - **Videos**: paste any YouTube link (watch, youtu.be, shorts, embed or live). The title and thumbnail are filled in automatically from YouTube; no API key is needed. You can rename, hide or show, reorder and remove videos.
 
 ## Quick start on Windows
@@ -138,10 +140,32 @@ npm start                              # http://localhost:4200, proxies /api to 
 | GET, PATCH, DELETE | `/api/admin/jobs/{id}` | admin |
 | GET, POST | `/api/admin/videos` | admin (POST takes `{ "url": "<YouTube link>" }`) |
 | PATCH, DELETE | `/api/admin/videos/{id}` | admin |
+| POST | `/api/courses/{id}/registrations` | public (honeypot + rate limit) |
+| GET | `/api/admin/registrations`, `/api/admin/registrations/counts` | admin |
+| GET, PATCH, DELETE | `/api/admin/registrations/{id}` | admin |
 | GET, POST | `/api/admin/courses` | admin |
 | GET, PATCH, DELETE | `/api/admin/courses/{id}` | admin (sending `sessions` replaces the schedule) |
 
 Interactive docs are at `/docs` when the backend is running.
+
+## Default courses
+
+A site with no courses starts with five published courses: CompTIA Security+, AWS Cloud, Building Projects with Claude, Terraform and Linux. They have no price or dates, so they show "Contact us" and "Date to be arranged". Set those in Admin → Courses.
+
+To add any of the five that are missing on a site that already has courses:
+
+```sh
+docker compose exec backend python -m app.seed_courses
+```
+
+Set `SEED_DEFAULT_COURSES=false` to turn the automatic seeding off.
+
+## Adding Stripe later
+
+Each registration already stores `amount_cents` (the price at sign-up × seats), `currency`, `payment_status` (`not_started`, `pending`, `paid`, `refunded`, `failed`, `not_required`) and empty `stripe_checkout_session_id`, `stripe_payment_intent_id` and `paid_at` fields. Connecting Stripe means:
+1. After `POST /api/courses/{id}/registrations`, create a Stripe Checkout Session for `amount_cents` and store its id.
+2. Return its URL with `payment_required: true`. The registration page then redirects to it.
+3. Add a `/api/stripe/webhook` endpoint that sets `payment_status` and `paid_at` from `checkout.session.completed`.
 
 ## Before going live
 

@@ -10,12 +10,20 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        title: 'Case Technologies | Mission software and secure cloud',
+        title: 'Case Technologies | Government Software & Secure Cloud Development',
+        data: {
+          description:
+            'Case Technologies builds mission software and secure cloud solutions for federal, state and local agencies: legacy modernization, cloud migration and DevSecOps. CAGE 8UCW9.',
+        },
         loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),
       },
       {
         path: 'careers',
-        title: 'Careers | Case Technologies',
+        title: 'Careers | Software & Cloud Jobs at Case Technologies',
+        data: {
+          description:
+            'Open positions at Case Technologies: software engineering, cloud and DevSecOps roles supporting government missions. See current openings and apply.',
+        },
         loadComponent: () => import('./pages/careers/careers.component').then((m) => m.CareersComponent),
       },
       {
@@ -26,12 +34,20 @@ export const routes: Routes = [
       },
       {
         path: 'courses',
-        title: 'Courses | Case Technologies',
+        title: 'IT Training Courses | CompTIA Security+, AWS, Terraform, Linux | Case Technologies',
+        data: {
+          description:
+            'Instructor-led IT training from Case Technologies: CompTIA Security+, AWS Cloud, Terraform, Linux and building projects with Claude. See dates and prices and register online.',
+        },
         loadComponent: () => import('./pages/courses/courses.component').then((m) => m.CoursesComponent),
       },
       {
         path: 'courses/register',
-        title: 'Course registration | Case Technologies',
+        title: 'Register for a Course | Case Technologies',
+        data: {
+          description:
+            'Register for a Case Technologies training course. Pick a course and date, tell us about your needs, and our team will follow up to confirm your seat.',
+        },
         loadComponent: () => import('./pages/register/register.component').then((m) => m.RegisterComponent),
       },
       {
@@ -43,6 +59,10 @@ export const routes: Routes = [
       {
         path: 'videos',
         title: 'Videos | Case Technologies',
+        data: {
+          description:
+            'Videos from Case Technologies on government software, secure cloud development and IT training.',
+        },
         loadComponent: () => import('./pages/videos/videos.component').then((m) => m.VideosComponent),
       },
     ],
@@ -50,11 +70,13 @@ export const routes: Routes = [
   {
     path: 'admin/login',
     title: 'Admin sign in | Case Technologies',
+    data: { noindex: true },
     loadComponent: () => import('./admin/login/login.component').then((m) => m.LoginComponent),
   },
   {
     path: 'admin',
     canActivate: [adminGuard],
+    data: { noindex: true },
     loadComponent: () =>
       import('./admin/layout/admin-layout.component').then((m) => m.AdminLayoutComponent),
     children: [

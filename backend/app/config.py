@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     jwt_expires_minutes: int = 480
     # Comma-separated list of origins allowed to call the API from a browser.
     cors_origins: str = "http://localhost:4200"
+    # Public address of the site, used for links in sitemap.xml.
+    site_url: str = "https://go2case.com"
     # Add the standard course catalog when a site has no courses yet.
     seed_default_courses: bool = True
 

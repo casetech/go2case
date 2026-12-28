@@ -27,6 +27,7 @@ services:
       DATABASE_URL: postgresql+psycopg://case:${POSTGRES_PASSWORD}@db:5432/go2case
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/server/.env}
       CORS_ORIGINS: ${CORS_ORIGINS:-https://go2case.com,https://www.go2case.com}
+      SITE_URL: https://${SITE_DOMAIN:-go2case.com}
     depends_on:
       db:
         condition: service_healthy

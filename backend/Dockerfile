@@ -8,6 +8,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+# Readable by the non-root runtime user whatever the host's file modes were.
+RUN chmod -R a+rX /app
 
 # --- test: runs the test suite; the build fails if any test fails ----------
 # Used by CI:  docker build --target test backend

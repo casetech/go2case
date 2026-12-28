@@ -6,6 +6,8 @@
 #
 # Expects SUDO_PASS_B64 (set by the caller) and optionally SITE_DOMAIN, REPO_URL, BRANCH, CERT_EMAIL.
 set -euo pipefail
+# The SSH wrapper uses a private umask; the code must be readable inside the containers.
+umask 022
 
 SITE_DOMAIN="${SITE_DOMAIN:-go2case.com}"
 WEB_PORT="${WEB_PORT:-8085}"
@@ -115,6 +117,9 @@ else
   git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
 fi
 git -C "$APP_DIR" log -1 --format='%h %s'
+# Fix files checked out by an earlier run with the private umask.
+chmod -R u+rwX,go+rX "$APP_DIR"
+[ -f "$APP_DIR/deploy/server/.env" ] && chmod 600 "$APP_DIR/deploy/server/.env"
 
 # ---------------------------------------------------------------- Secrets
 ENV_FILE="$APP_DIR/deploy/server/.env"

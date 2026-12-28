@@ -1,4 +1,4 @@
-# Step 1 of deploying to the go2case.com server.
+# Step 1 of deploying to the go2case server (CASETECH_HOST in .env).
 #  1. Creates an SSH key for deploys (%USERPROFILE%\.ssh\go2case_deploy) if you don't have one.
 #  2. Logs in ONCE with CASETECH_USER / CASETECH_PASSWORD from ..\..\.env and adds that key
 #     to the server, so later deploys (and Jenkins) use the key instead of the password.
@@ -24,7 +24,8 @@ Get-Content $envFile | ForEach-Object {
     }
 }
 $user = $cfg['CASETECH_USER']; $pass = $cfg['CASETECH_PASSWORD']
-$hostName = if ($cfg['CASETECH_HOST']) { $cfg['CASETECH_HOST'] } else { 'go2case.com' }
+$hostName = $cfg['CASETECH_HOST']
+if (-not $hostName) { Write-Host "Add CASETECH_HOST=<new server IP> to .env" -ForegroundColor Red; exit 1 }
 $port = if ($cfg['CASETECH_PORT']) { $cfg['CASETECH_PORT'] } else { '22' }
 if (-not $user -or -not $pass) { Write-Host "CASETECH_USER and CASETECH_PASSWORD must be set in .env" -ForegroundColor Red; exit 1 }
 
@@ -53,7 +54,7 @@ docker run --rm -e SSHPASS -e TARGET=$target -e PORT=$port -v "${sshDir}:/keys" 
 $code = $LASTEXITCODE
 Remove-Item Env:\SSHPASS
 if ($code -ne 0) {
-    Write-Host "Couldn't log in to $hostName as $user. Check CASETECH_USER/CASETECH_PASSWORD, and add CASETECH_HOST=<server IP> to .env if go2case.com points to a CDN like Cloudflare." -ForegroundColor Red
+    Write-Host "Couldn't log in to $hostName as $user. Check CASETECH_HOST, CASETECH_USER and CASETECH_PASSWORD in .env, and that the server allows password logins over SSH." -ForegroundColor Red
     exit 1
 }
 

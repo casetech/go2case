@@ -84,26 +84,27 @@ For TEST and PROD, use `go2case-test-backend-1` or `go2case-prod-backend-1` inst
 
 ## Server (go2case.com)
 
-The live server is a Linode (Ubuntu) where Apache also hosts other sites, including WordPress. The new site runs alongside them:
-- Docker runs it on `127.0.0.1:8085`, so it isn't reachable from the internet directly.
-- A separate Apache site for **new.go2case.com** passes requests through to it, with HTTPS from Let's Encrypt via certbot.
-- Each Apache change is config-tested and undone if the test fails, so the other sites are never touched.
+go2case.com runs on its own server (Ubuntu 26.04), with nothing else on it:
+- Docker runs the database, backend and frontend.
+- **Caddy** (also in Docker) is the only public service. It serves https://go2case.com, redirects www.go2case.com there, and gets and renews the Let's Encrypt certificates by itself.
+- The firewall (ufw) allows only SSH, HTTP and HTTPS.
 
-From Windows, with Docker Desktop running and `CASETECH_USER` and `CASETECH_PASSWORD` set in `.env`:
+From Windows, with Docker Desktop running and `CASETECH_HOST` (the server's IP), `CASETECH_USER` and `CASETECH_PASSWORD` set in `.env`:
 
 1. **`server-check.cmd`** (one time): creates the deploy key `%USERPROFILE%\.ssh\go2case_deploy` and adds it to the server, logging in once with the password. It then writes a read-only report to `deploy/server/server-report.txt`.
-2. **`deploy-server.cmd`**: deploys `main` to https://new.go2case.com. Run it again whenever you want to update the server.
-   - **First run:** installs Docker on the server, clones the repo to `~/go2case`, and creates `~/go2case/deploy/server/.env` with new secrets.
-   - **Every run:** builds and starts the app, adds the Apache site, and gets the certificate once DNS for new.go2case.com points at the server.
+2. **`deploy-server.cmd`**: deploys `main`. Run it again whenever you want to update the site.
+   - **First run:** installs Docker, adds a swap file on small servers, turns on the firewall, clones the repo to `~/go2case`, and creates `~/go2case/deploy/server/.env` with new secrets.
+   - **Every run:** builds and starts the site and checks DNS and HTTPS.
+3. **Switch DNS:** at your DNS provider, point the `A` (and `AAAA`) records for `go2case.com` and `www` at the new server. The deploy prints the exact values. Leave the mail (MX/TXT) records alone. Then run `deploy-server.cmd` once more, and the certificate arrives within a minute.
 
 **Create an admin on the server:**
 
 ```sh
-ssh -i ~/.ssh/go2case_deploy <user>@go2case.com
+ssh -i ~/.ssh/go2case_deploy <user>@<server IP>
 sudo docker compose -p go2case -f ~/go2case/deploy/server/docker-compose.yml exec backend python -m app.create_admin you@go2case.com
 ```
 
-**Moving go2case.com over (later):** back up the WordPress site, then point the `go2case.com` Apache sites at `127.0.0.1:8085`, the same way the `new.go2case.com` site does.
+The old Linode (WordPress, fairweatherrentals.com, djlevels) is left unchanged. `upgrade-ubuntu.cmd` and `deploy/server/upgrade/` were for that old server.
 
 ## Local development
 

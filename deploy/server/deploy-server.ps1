@@ -1,10 +1,10 @@
-# Deploys go2case to the go2case.com server at https://new.go2case.com (staging).
+# Deploys go2case to its own server (Ubuntu 26.04) at https://go2case.com.
 # Run server-check.cmd once first: it installs the deploy key this script logs in with.
-# Uses CASETECH_USER (and CASETECH_HOST / CASETECH_PORT if set) from ..\..\.env.
+# Uses CASETECH_HOST, CASETECH_USER (and CASETECH_PORT if set) from ..\..\.env.
 # sudo on the server uses CASETECH_SUDO_PASSWORD if set, otherwise CASETECH_PASSWORD.
-# WordPress and the other sites on the server are not changed.
+# Run it again any time to update the site; after switching DNS, run it once more for HTTPS.
 param(
-    [string]$Domain = "new.go2case.com",
+    [string]$Domain = "go2case.com",
     [string]$Branch = "main"
 )
 $ErrorActionPreference = 'Continue'
@@ -23,7 +23,8 @@ Get-Content (Join-Path $repoRoot ".env") | ForEach-Object {
     }
 }
 $user = $cfg['CASETECH_USER']
-$hostName = if ($cfg['CASETECH_HOST']) { $cfg['CASETECH_HOST'] } else { 'go2case.com' }
+$hostName = $cfg['CASETECH_HOST']
+if (-not $hostName) { Write-Host "Add CASETECH_HOST=<new server IP> to .env" -ForegroundColor Red; exit 1 }
 $port = if ($cfg['CASETECH_PORT']) { $cfg['CASETECH_PORT'] } else { '22' }
 $sudoPass = if ($cfg['CASETECH_SUDO_PASSWORD']) { $cfg['CASETECH_SUDO_PASSWORD'] } else { $cfg['CASETECH_PASSWORD'] }
 if (-not $user -or -not $sudoPass) { Write-Host "CASETECH_USER and CASETECH_PASSWORD must be set in .env" -ForegroundColor Red; exit 1 }
@@ -58,7 +59,8 @@ Remove-Item (Join-Path $work "deploy-job.sh") -ErrorAction SilentlyContinue
 Write-Host ""
 if ($code -eq 0) {
     Write-Host "Done. Log saved to deploy\server\deploy-log.txt" -ForegroundColor Green
-    Write-Host "Site: https://$Domain   (create an admin: see the README's 'Server' section)" -ForegroundColor Green
+    Write-Host "Site: https://$Domain   (if DNS isn't switched yet, see the DNS steps above)" -ForegroundColor Green
+    Write-Host "Create an admin: see the README's 'Server' section" -ForegroundColor Green
 } else {
     Write-Host "The deploy stopped with an error - see the messages above (also in deploy\server\deploy-log.txt)." -ForegroundColor Red
 }

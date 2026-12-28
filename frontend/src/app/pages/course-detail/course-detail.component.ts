@@ -1,10 +1,11 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { formatDateRange, formatPrice, sessionPrice } from '../../core/format';
 import { Course, CourseSession } from '../../core/models';
+import { SeoService, toDescription } from '../../core/seo.service';
+import { courseData } from '../../core/structured-data';
 
 interface SessionRow {
   dates: string;
@@ -141,7 +142,7 @@ interface SessionRow {
 })
 export class CourseDetailComponent {
   private api = inject(ApiService);
-  private titleService = inject(Title);
+  private seo = inject(SeoService);
 
   id = input.required<string>();
   course = signal<Course | null>(null);
@@ -187,9 +188,19 @@ export class CourseDetailComponent {
         next: (c) => {
           this.course.set(c);
           this.state.set('ready');
-          this.titleService.setTitle(`${c.title} | Courses | Case Technologies`);
+          this.seo.setPage({
+            title: `${c.title} Training Course | Dates & Pricing | Case Technologies`,
+            description: toDescription(
+              c.summary || c.description || `${c.title} training from Case Technologies. See upcoming dates and prices and register online.`,
+            ),
+          });
+          this.seo.setStructuredData(courseData(c, (s) => sessionPrice(c, s)));
         },
-        error: (err) => this.state.set(err?.status === 404 ? 'missing' : 'error'),
+        error: (err) => {
+          const missing = err?.status === 404;
+          this.state.set(missing ? 'missing' : 'error');
+          if (missing) this.seo.setNoIndex();
+        },
       });
     });
   }

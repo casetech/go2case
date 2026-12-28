@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { Job } from '../../core/models';
+import { SeoService, toDescription } from '../../core/seo.service';
+import { jobPostingData } from '../../core/structured-data';
 
 @Component({
   selector: 'app-job-detail',
@@ -71,7 +72,7 @@ import { Job } from '../../core/models';
 })
 export class JobDetailComponent {
   private api = inject(ApiService);
-  private titleService = inject(Title);
+  private seo = inject(SeoService);
 
   /** Bound from the :id route parameter. */
   id = input.required<string>();
@@ -100,9 +101,20 @@ export class JobDetailComponent {
         next: (job) => {
           this.job.set(job);
           this.state.set('ready');
-          this.titleService.setTitle(`${job.title} | Careers | Case Technologies`);
+          const where = [job.location, job.employment_type].filter(Boolean).join(', ');
+          this.seo.setPage({
+            title: `${job.title}${job.location ? ' (' + job.location + ')' : ''} | Careers | Case Technologies`,
+            description: toDescription(
+              job.summary || `${job.title} at Case Technologies${where ? ' — ' + where : ''}. ${job.description}`,
+            ),
+          });
+          this.seo.setStructuredData(jobPostingData(job));
         },
-        error: (err) => this.state.set(err?.status === 404 ? 'missing' : 'error'),
+        error: (err) => {
+          const missing = err?.status === 404;
+          this.state.set(missing ? 'missing' : 'error');
+          if (missing) this.seo.setNoIndex();
+        },
       });
     });
   }

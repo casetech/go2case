@@ -358,3 +358,32 @@ def test_seed_adds_only_missing(client, auth):
     assert "Linux" not in added and len(added) == 4
     with SessionLocal() as db:
         assert add_missing_courses(db) == []
+
+
+def test_sitemap_lists_published_jobs_and_courses(client):
+    from app.database import SessionLocal
+    from app.models import Course, Job
+
+    with SessionLocal() as db:
+        db.add_all([
+            Job(title="Cloud Engineer", department="", location="Remote", employment_type="Full-time",
+                summary="", description="x", is_published=True),
+            Job(title="Draft", department="", location="", employment_type="Full-time",
+                summary="", description="x", is_published=False),
+            Course(title="Terraform", category="", summary="", description="", duration="",
+                   price_note="", is_published=True, sort_order=0),
+        ])
+        db.commit()
+        published_job = db.query(Job).filter_by(title="Cloud Engineer").one().id
+        draft_job = db.query(Job).filter_by(title="Draft").one().id
+        course = db.query(Course).one().id
+
+    r = client.get("/api/sitemap.xml")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("application/xml")
+    body = r.text
+    assert "<loc>https://go2case.com/</loc>" in body
+    assert f"https://go2case.com/careers/{published_job}<" in body
+    assert f"https://go2case.com/careers/{draft_job}<" not in body
+    assert f"https://go2case.com/courses/{course}<" in body
+    assert "/admin" not in body
